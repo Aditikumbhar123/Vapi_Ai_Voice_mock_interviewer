@@ -24,7 +24,7 @@ export default function Agent({ userName, userId, extractedSkills }: AgentProps)
   const [messages, setMessages] = useState<any[]>([]);
   const [lastMessage, setLastMessage] = useState("");
   const [isSpeaking, setIsSpeaking] = useState(false);
-
+  const [targetRole, setTargetRole] = useState("Data Scientist");
   const router = useRouter();
 
   // Attach event listeners
@@ -54,11 +54,13 @@ export default function Agent({ userName, userId, extractedSkills }: AgentProps)
     setCallStatus(CallStatus.CONNECTING);
 
     try {
-      await vapi.start(process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID!, {
+      await vapi.start("669c7e41-2206-4417-9916-67d6aecb8bd8", {
         variableValues: {
           username: userName,
           userid: userId,
           skills: extractedSkills || "No skills provided",
+          targetRole: targetRole,
+          roleLevel: "Mid"
         },
       });
     } catch (error) {
@@ -105,6 +107,24 @@ export default function Agent({ userName, userId, extractedSkills }: AgentProps)
           </button>
         )}
       </div>
+      <div className="flex flex-col items-center gap-3 mb-4">
+  <label className="text-sm font-medium">Select Interview Role</label>
+
+  <select
+    value={targetRole}
+    onChange={(e) => setTargetRole(e.target.value)}
+    className="border rounded p-2"
+  >
+    <option>Software Engineer</option>
+    <option>Backend Engineer</option>
+    <option>Frontend Engineer</option>
+    <option>Full Stack Developer</option>
+    <option>Data Scientist</option>
+    <option>Machine Learning Engineer</option>
+    <option>Data Analyst</option>
+    <option>Product Manager</option>
+  </select>
+</div>
     </>
   );
 }

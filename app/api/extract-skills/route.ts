@@ -1,13 +1,16 @@
-import { google } from "@ai-sdk/google";
-import { generateText } from "ai";
+import Groq from "groq-sdk";
 import PDFParser from "pdf2json";
 
-export const runtime = "nodejs"; // ✅ force Node.js runtime
+export const runtime = "nodejs";
+
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY,
+});
 
 export async function POST(req: Request) {
   try {
-    // ✅ Only handle multipart requests
     const contentType = req.headers.get("content-type") || "";
+
     if (!contentType.includes("multipart/form-data")) {
       return Response.json(
         { success: false, error: "Invalid Content-Type. Please upload using FormData." },
@@ -22,15 +25,16 @@ export async function POST(req: Request) {
       return Response.json({ success: false, error: "No file uploaded." }, { status: 400 });
     }
 
-    // Convert to buffer
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // ✅ Parse PDF text safely
+    // PDF Parsing
     const pdfParser = new PDFParser();
+
     const parsedText: string = await new Promise((resolve, reject) => {
       pdfParser.on("pdfParser_dataError", (err: any) =>
         reject(err?.parserError || "PDF parsing error")
       );
+
       pdfParser.on("pdfParser_dataReady", (pdfData: any) => {
         try {
           const content = pdfData.Pages.map((page: any) =>
@@ -43,29 +47,46 @@ export async function POST(req: Request) {
               }
             }).join(" ")
           ).join("\n");
+
           resolve(content);
         } catch {
           reject("Failed to extract text from PDF");
         }
       });
+
       pdfParser.parseBuffer(buffer);
     });
 
-    // ✅ Extract skills via Gemini
-    const { text } = await generateText({
-      model: google("gemini-2.0-flash-001"),
-      prompt: `
-Extract and summarize the main technical skills, tools, and programming languages 
-from the following resume text. Return them as a concise, comma-separated list.
+    // Skill Extraction using Groq Llama3
+    const completion = await groq.chat.completions.create({
+      model: "llama-3.3-70b-versatile",
+      messages: [
+        {
+          role: "system",
+          content: "Extract only technical skills from resumes."
+        },
+        {
+          role: "user",
+          content: `Extract the technical skills from this resume. 
+Return ONLY a comma separated list.
 
 Resume:
-${parsedText.slice(0, 8000)}
-      `,
+${parsedText.slice(0, 4000)}`
+        }
+      ],
+      temperature: 0.2
     });
 
-    return Response.json({ success: true, skills: text.trim() }, { status: 200 });
+    const skills = completion.choices[0].message.content;
+
+    return Response.json(
+      { success: true, skills: skills?.trim() || "" },
+      { status: 200 }
+    );
+
   } catch (error: any) {
     console.error("Error extracting skills:", error);
+
     return Response.json(
       { success: false, error: error.message || "Failed to extract skills" },
       { status: 500 }

@@ -24,11 +24,11 @@ import { getFirestore } from "firebase/firestore";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
+  apiKey: "FIREBASE_PRIVATE_KEY",
   authDomain: "prepwise-e4c01.firebaseapp.com",
-  projectId: "prepwise-e4c01",
+  projectId: "FIREBASE_PROJECT_ID",
   storageBucket: "prepwise-e4c01.firebasestorage.app",
-  messagingSenderId: "88867744433",
+  messagingSenderId: "NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID",
   appId: "1:88867744433:web:9704eb33cfa6216bb75090",
   measurementId: "G-XEMP74HYTF"
 };

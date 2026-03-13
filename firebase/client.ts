@@ -24,7 +24,7 @@ import { getFirestore } from "firebase/firestore";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyC_OhSf8txLN8UbGBfMyRimP6z6aB0Cjp4",
+  apiKey: "YOUR_API_KEY",
   authDomain: "prepwise-e4c01.firebaseapp.com",
   projectId: "prepwise-e4c01",
   storageBucket: "prepwise-e4c01.firebasestorage.app",
